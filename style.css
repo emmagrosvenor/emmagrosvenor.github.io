@@ -1,0 +1,1403 @@
+/* =========================================================================
+   PORTFOLIO SITE — STYLESHEET
+   -------------------------------------------------------------------------
+   This file is organised into labelled sections. If you're new to CSS,
+   the short version is:
+     - Section 2 (VARIABLES) is the control panel — change a color or font
+       there and it updates everywhere on the site.
+     - Everything else is grouped by the part of the page it styles
+       (nav, grid, project pages, about page, contact page...).
+   Search for a section title (e.g. "PROJECT PAGE") to jump to it in VS Code
+   with Cmd/Ctrl+F.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. FONTS
+   One typeface for the whole site: Karla (a light, friendly sans-serif).
+   Hierarchy comes from weight (light 300 for long text, regular 400 for the
+   menu and titles, medium 500 for bold), size and colour.
+   To try another Google font, replace "Karla" in the line below AND in the
+   two lines --font-mono and --font-body further down.
+   ------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap');
+
+/* -------------------------------------------------------------------------
+   2. VARIABLES — the control panel
+   ------------------------------------------------------------------------- */
+:root {
+  /* Colors */
+  --color-paper: #ffffff;       /* page background — white */
+  --color-ink: #1c1b18;         /* primary text / near-black */
+  --color-ink-soft: #5a574f;    /* secondary text, muted */
+  --color-accent: #304d91;      /* blue sampled from your portfolio cover — links, active states, your name */
+  --color-surface: #ffffff;     /* form fields, lightbox caption panel */
+  --color-line: rgba(28, 27, 24, 0.14); /* hairline dividers, used sparingly */
+
+  /* Type */
+  /* (--font-mono keeps its old name, but is Karla too: it styles the menu, footer,
+     About and Contact. --font-body styles everything else.) */
+  --font-mono: 'Karla', Helvetica, Arial, sans-serif;
+  --font-body: 'Karla', Helvetica, Arial, sans-serif;
+  --font-display: var(--font-body);   /* (kept for reference; project text now uses --font-project) */
+
+  /* FONT FOR THE PROJECT PAGES AND THE TITLES THAT APPEAR WHEN YOU HOVER A TILE.
+     The same font as the menu and the About and Contact pages (Karla). */
+  --font-project: var(--font-mono);
+
+  /* Layout */
+  --menu-top: 136px;   /* distance from the top of the page to "portfolio" (first menu item).
+                          The About and Contact content starts at this same height.
+                          Bigger number = more white space above the text. */
+  --page-margin: 48px;
+  --gap: 16px;
+  --gallery-gap: 120px;   /* space between the thumbnails in the gallery (bigger = more airy) */
+  --max-width: 1440px;
+
+  /* EMPTY SPACE ON THE RIGHT of every page except the gallery (project pages,
+     About, Contact). It mirrors the menu: one full column. The photos and the
+     text of a project share the width that is left, so they line up.
+       / 3  = same width as the menu column (centred on the page)
+       / 6  = half of that: wider photos and text
+       0px  = no empty space: use the whole right side, like the gallery */
+  --content-right: calc((100% + var(--gap)) / 3);
+
+  /* FOOTER (the bar at the very bottom, revealed when you scroll down) */
+  --footer-height: 72px;
+  --footer-bg: var(--color-paper);   /* try e.g. #f4f4f2 for a light grey bar */
+
+  /* GALLERY: how visible the other projects stay when you choose a category in
+     the menu. 1 = fully visible, 0 = invisible. (They also turn grey.) */
+  --dim-opacity: 0.05;
+
+  /* TITLE PAGE (the first thing people see, see section 14 at the bottom) */
+  --intro-image: url("images/art/comfort-within/art-comfort-within1square.jpg");   /* the background photo */
+  --intro-scrim: rgba(0, 0, 0, 0.28);          /* dark veil over the photo, so the signature reads well.
+                                                  rgba(0, 0, 0, 0) = no veil, 0.5 = darker */
+  --intro-signature-filter: brightness(0) invert(1);   /* makes the signature white; write none to keep its own colour */
+  --intro-signature-width: min(70vw, 560px);   /* how big the signature is on the title page */
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --speed: 0.35s;
+}
+
+/* -------------------------------------------------------------------------
+   3. RESET & BASE
+   ------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* The footer is fixed to the bottom of the window, *behind* the page. The page
+   (body) has a margin at the bottom as tall as the footer, so when you scroll
+   all the way down the page slides away and uncovers it. */
+html {
+  background-color: var(--color-paper);
+  /* TEXT SIZE OF THE WHOLE SITE: every text size is measured against this.
+     Raise it (e.g. 110%) to make all text bigger, lower it to make it smaller. */
+  font-size: 112.5%;
+}
+
+body {
+  position: relative;
+  margin: 0 0 var(--footer-height);
+  min-height: calc(100vh - var(--footer-height));
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+/* Visible keyboard focus everywhere — don't remove this */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   4. LAYOUT
+   The page is a 4-column grid. The sidebar (your name + menu) takes the
+   first column, and the page content takes the other three. Because the
+   portfolio grid inside is also 3 columns with the same gap, every image
+   column ends up exactly as wide as the sidebar.
+   ------------------------------------------------------------------------- */
+.site-layout {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+}
+
+.site-layout > main {
+  grid-column: 2 / -1;
+  min-width: 0;
+  padding-top: var(--page-margin);
+  padding-bottom: 96px;   /* white space between the last content and the footer */
+}
+
+/* -------------------------------------------------------------------------
+   5. SIDEBAR NAVIGATION
+   Shared across all three pages. Stays in view while the page scrolls.
+   ------------------------------------------------------------------------- */
+.site-nav {
+  grid-column: 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: var(--page-margin) 0;
+}
+
+.site-nav__name {
+  display: block;
+  height: calc(var(--menu-top) - var(--page-margin));   /* the signature sits at the top of this box */
+}
+
+.site-nav__name img {
+  display: block;
+  width: 80%;     /* ← signature size, as a share of the sidebar column; lower = smaller */
+  height: auto;
+}
+
+.site-nav__links {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.site-nav__links > li > a {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+.site-nav__links > li > a:hover {
+  color: var(--color-accent);
+}
+
+.site-nav__links > li > a.is-current {
+  border-bottom-color: var(--color-ink);
+}
+
+/* The category list under "Portfolio" */
+.site-nav__sub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding-left: 14px;
+}
+
+.site-nav__sub a {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--color-ink-soft);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.site-nav__sub a:hover {
+  color: var(--color-ink);
+}
+
+.site-nav__sub a.is-active {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
+
+/* The sandwich button and the dark backdrop behind the slide-in menu are added
+   by menu.js. They only show on phones (see "12. RESPONSIVE"). */
+.menu-toggle,
+.menu-backdrop,
+.site-nav__drawer-name {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   6. FOOTER
+   ------------------------------------------------------------------------- */
+.site-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;               /* behind the page until you scroll to the end */
+  height: var(--footer-height);
+  padding: 0 var(--page-margin);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: var(--footer-bg);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
+}
+
+.site-footer__links {
+  display: flex;
+  gap: 24px;
+}
+
+.site-footer__links a {
+  transition: color var(--speed) var(--ease);
+}
+
+.site-footer__links a:hover {
+  color: var(--color-accent);
+}
+
+/* -------------------------------------------------------------------------
+   7. PORTFOLIO FILTERS
+   The category list now lives in the sidebar (section 5 above).
+   ------------------------------------------------------------------------- */
+
+/* -------------------------------------------------------------------------
+   8. PORTFOLIO — MASONRY GRID
+   Each column is its own flex stack, and script.js decides which column
+   every project goes into (by tracking each column's running height and
+   always adding the next project to the shortest one). This is what
+   creates the freeform, cascading look, and — unlike the browser's own
+   automatic column-balancing — it guarantees every column starts flush
+   at the top with no stray gaps.
+   ------------------------------------------------------------------------- */
+.grid {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gallery-gap);
+  padding-bottom: 32px;
+}
+
+.grid__col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gallery-gap);
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* WIDE PROJECTS (set in layout.html): a tile that spans two columns on a
+   computer. script.js adds these classes and puts an empty "ghost" block in
+   the neighbouring column so nothing overlaps. */
+.is-span {
+  width: calc(200% + var(--gallery-gap));
+  flex: none;
+}
+
+/* in the last column the wide tile reaches to the left instead */
+.is-span-left {
+  margin-left: calc(-100% - var(--gallery-gap));
+}
+
+.span-ghost {
+  flex: none;
+  pointer-events: none;
+}
+
+.project {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--color-ink);
+}
+
+.project img {
+  width: 100%;
+  transition: filter var(--speed) var(--ease), opacity var(--speed) var(--ease);
+}
+
+.project__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 55%);
+  opacity: 0;
+  transition: opacity var(--speed) var(--ease);
+}
+
+.project:hover .project__overlay,
+.project:focus-visible .project__overlay {
+  opacity: 1;
+}
+
+.project__title {
+  font-family: var(--font-project);
+  color: #fff;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.project__meta {
+  font-family: var(--font-project);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+/* Filter states — applied by script.js when a category tab is chosen */
+.project.is-dimmed {
+  opacity: var(--dim-opacity);   /* set at the top of this file */
+  filter: grayscale(1);
+}
+
+.project.is-highlighted {
+  opacity: 1;
+  filter: none;
+}
+
+/* -------------------------------------------------------------------------
+   9. PROJECT PAGE
+   Opens next to the side menu. It starts level with "portfolio" in the menu
+   (--menu-top, at the top of this file), then: title, location and date, the
+   text, and the photos — each one full width or half width (two half-width
+   photos sit side by side). The arrangement comes from pages.js.
+   ------------------------------------------------------------------------- */
+.project-page {
+  padding-top: calc(var(--menu-top) - var(--page-margin));
+  padding-right: var(--content-right);   /* empty space on the right, see top of file */
+  padding-bottom: 40px;
+  font-family: var(--font-project);
+}
+
+.project-page__title {
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.project-page__meta {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-soft);
+}
+
+.project-page__text {
+  margin-top: 28px;
+  font-weight: 300;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.project-page__text p {
+  margin: 0 0 14px;
+}
+
+.project-page__text p:last-child {
+  margin-bottom: 0;
+}
+
+/* SPACE BETWEEN THE TEXT AND THE PHOTOS: change the 56px below */
+.project-images,
+.project-video {
+  margin-top: 56px;
+}
+
+.project-video video {
+  display: block;
+  width: 100%;
+  max-height: 80vh;
+  background: #000;
+}
+
+/* The photos: two columns. "full" spans both, "half" takes one. */
+.project-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.project-images:empty {
+  display: none;
+}
+
+.pimg {
+  margin: 0;
+  min-width: 0;
+}
+
+.pimg--full {
+  grid-column: 1 / -1;
+}
+
+/* TWO HALF-WIDTH PHOTOS NEXT TO EACH OTHER: they get the same height, and
+   together they are exactly as wide as a full-width photo. The wider photo gets
+   more of the width, so the dividing line sits slightly off-centre, towards
+   the upright photo. (project.js sets --pr, the photo's width-to-height ratio.) */
+.pimg-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--gap);
+  align-items: flex-start;
+}
+
+.pimg-row .pimg {
+  flex-grow: var(--pr, 1);
+  flex-shrink: 1;
+  flex-basis: 0px;
+  min-width: 0;
+}
+
+/* A photo is exactly as wide as its space (the same width as the text above
+   it, or half of it), however tall that makes it. */
+.pimg img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+.project-page__related {
+  margin-top: 56px;
+  font-size: 0.85rem;
+}
+
+.project-page__link {
+  color: var(--color-ink-soft);
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 2px;
+  transition: color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.project-page__link:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Previous / next project in the same category. Deliberately bigger than
+   the footer: a small grey line saying where you're going, then the project
+   title in the same size as a project page title. */
+.project-pager {
+  margin-top: 120px;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.project-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 46%;
+}
+
+.project-pager__link--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.project-pager__label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-ink-soft);
+  transition: color var(--speed) var(--ease);
+}
+
+.project-pager__title {
+  font-family: var(--font-project);
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+  transition: color var(--speed) var(--ease);
+}
+
+.project-pager__link:hover .project-pager__label,
+.project-pager__link:hover .project-pager__title {
+  color: var(--color-accent);
+}
+
+/* ---- Single-photo page: the photo large, a caption underneath ---- */
+.single {
+  margin: 0;
+}
+
+.single img {
+  display: block;
+  width: min(100%, calc(74vh * var(--ar, 100)));   /* never taller than 74% of the screen */
+  height: auto;
+}
+
+.single__caption {
+  margin-top: 16px;
+}
+
+.single__title {
+  font-size: 0.95rem;
+}
+
+.single__meta {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-soft);
+}
+
+.single__text {
+  margin-top: 16px;
+  max-width: 56ch;
+  font-weight: 300;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.single__text p {
+  margin: 0 0 12px;
+}
+
+.single__text p:last-child {
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------------------------------
+   9b. PHOTO VIEWER
+   Clicking a photo on a project page opens just that photo over a dark
+   backdrop. Hover it to read its description; use the arrows (or the left
+   and right arrow keys) to move through the project's photos.
+   ------------------------------------------------------------------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  touch-action: none;          /* we handle pinch / drag / swipe ourselves */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 80px;
+  background: rgba(18, 17, 15, 0.94);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--speed) var(--ease);
+}
+
+.lightbox.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox__figure {
+  position: relative;
+  margin: 0;
+  display: flex;
+}
+
+.lightbox__figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 160px);
+  max-height: calc(100vh - 112px);
+  object-fit: contain;
+  cursor: zoom-in;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+/* ZOOM: click the photo (or scroll / pinch / + and - keys) to zoom in,
+   drag to move around, click again to zoom out. */
+.lightbox.is-zoomed .lightbox__figure img {
+  cursor: zoom-out;
+}
+
+.lightbox.is-dragging .lightbox__figure img {
+  cursor: grabbing;
+}
+
+.lightbox.is-zoomed .lightbox__figure .lightbox__caption {
+  opacity: 0;
+}
+
+/* The description: appears over the bottom of the photo while you hover it */
+.lightbox__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 56px 24px 20px;
+  font-family: var(--font-project);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--speed) var(--ease);
+}
+
+.lightbox__caption:empty {
+  display: none;
+}
+
+.lightbox__figure:hover .lightbox__caption {
+  opacity: 1;
+}
+
+/* Touch screens can't hover, so the description is simply always shown */
+@media (hover: none) {
+  .lightbox__caption {
+    opacity: 1;
+  }
+}
+
+.lightbox__close,
+.lightbox__zoom,
+.lightbox__prev,
+.lightbox__next {
+  position: fixed;
+  z-index: 2;                  /* stays above the photo when it is zoomed */
+  color: rgba(255, 255, 255, 0.75);
+  transition: color var(--speed) var(--ease);
+}
+
+.lightbox__close:hover,
+.lightbox__zoom:hover,
+.lightbox__prev:hover,
+.lightbox__next:hover {
+  color: #fff;
+}
+
+.lightbox__close {
+  top: 28px;
+  right: 32px;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+/* the + and - buttons, to the left of the close button */
+.lightbox__zoom {
+  top: 28px;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  line-height: 1;
+  width: 28px;
+  text-align: center;
+}
+
+.lightbox__zoom--in {
+  right: 112px;
+}
+
+.lightbox__zoom--out {
+  right: 76px;
+}
+
+.lightbox__prev,
+.lightbox__next {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2.4rem;
+  line-height: 1;
+  padding: 12px;
+}
+
+.lightbox__prev {
+  left: 12px;
+}
+
+.lightbox__next {
+  right: 12px;
+}
+
+.lightbox__prev[hidden],
+.lightbox__next[hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   10. ABOUT + CONTACT PAGES (shared text style)
+   Both pages use the same width as a project page: they start where the
+   gallery starts and leave the same empty space on the right as the menu
+   takes on the left (--content-right, at the top of this file).
+   All text is Karla — hierarchy comes from weight (light / regular /
+   medium), size and colour, not from a second typeface.
+   ------------------------------------------------------------------------- */
+.about,
+.contact {
+  /* SPACE BETWEEN THE MENU AND THE CONTENT: none, the content starts level
+     with the gallery. */
+  --content-offset: 0px;
+  padding-left: var(--content-offset);
+  padding-right: var(--content-right);   /* empty space on the right, see top of file */
+  /* WHITE SPACE ABOVE THE CONTENT: starts level with "portfolio" in the menu.
+     To change it, edit --menu-top at the top of this file. */
+  padding-top: calc(var(--menu-top) - var(--page-margin));
+  padding-bottom: 40px;
+  font-family: var(--font-mono);
+  font-weight: 300;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+}
+
+/* Screen-reader-only heading (the sidebar already shows the page name) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- About ---- */
+.about {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: 88px;
+  align-items: start;
+}
+
+.about__portrait img {
+  width: 100%;
+  height: auto;             /* the whole photo, in its own proportions — nothing is cropped */
+}
+
+/* To crop it to a fixed shape instead (here 4 wide by 5 tall), add these two lines
+   inside the block above:
+     aspect-ratio: 4 / 5;
+     object-fit: cover;                                                          */
+
+.about__downloads {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.about__download-link {
+  font-size: 0.78rem;
+  text-transform: lowercase;
+  color: var(--color-ink-soft);
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 2px;
+  transition: color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.about__download-link:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.about__statement {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.about__body p {
+  color: var(--color-ink-soft);
+  margin-bottom: 20px;
+}
+
+/* Breathing room between the portrait and the text (without changing the
+   column widths, so the portrait stays exactly one grid column wide). */
+.about__body {
+  padding-left: 40px;
+}
+
+/* "Selected background" and "Exhibitions": stacked one under the other, each
+   as wide as the portrait + text above. Every entry is a row with the date on
+   the left and the text on the right. Only the subheading has a line under it. */
+.about__lists {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+.about__section-heading {
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--color-ink-soft);
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);   /* the one line: remove this row for none */
+}
+
+.about__list li {
+  display: grid;
+  /* WIDTH OF THE DATE COLUMN: the text starts right after it.
+     Smaller number = text closer to the date (and more room for the text). */
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: var(--gap);
+  padding: 0 0 22px;
+}
+
+.about__list li:last-child {
+  padding-bottom: 0;
+}
+
+/* the date comes first on the left, whatever the order in about.html */
+.about__list-date {
+  order: -1;
+  font-weight: 300;
+  font-size: 0.85rem;
+}
+
+.about__list-title {
+  font-weight: 300;
+  font-size: 0.85rem;
+}
+
+/* ---- Contact ---- */
+.contact > * {
+  max-width: 460px;
+  margin-left: auto;      /* centres the form on the page */
+  margin-right: auto;
+}
+
+.contact__intro {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.contact__direct {
+  margin-bottom: 56px;
+}
+
+.contact__direct a {
+  font-weight: 400;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 2px;
+  transition: border-color var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+.contact__direct a:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.field {
+  margin-bottom: 26px;
+}
+
+.field label {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--color-ink-soft);
+  margin-bottom: 2px;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(28, 27, 24, 0.3);
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  transition: border-color var(--speed) var(--ease);
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-bottom-color: var(--color-ink);
+  outline: none;
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.contact__submit {
+  margin-top: 8px;
+  padding: 10px 22px;
+  border: 1px solid var(--color-ink);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.85rem;
+  text-transform: lowercase;
+  color: var(--color-ink);
+  transition: background var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+.contact__submit:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* -------------------------------------------------------------------------
+   12. RESPONSIVE
+   Narrower computer windows first, then PHONES (screens up to 800px wide):
+     - your signature sits at the top of the page
+     - the menu hides behind the sandwich button (top right) and slides in
+       from the left; choosing something folds it away again
+     - the gallery has 2 columns (set in script.js, arranged in layout.html)
+     - project pages, About and Contact fill the full width
+   To make the phone version kick in at a different width, change 800px in
+   the "max-width: 800px" line below AND in script.js and menu.js.
+   ------------------------------------------------------------------------- */
+/* Narrower desktop windows: the columns get slim, so the empty space on the
+   right shrinks to half to keep photos and text a comfortable size */
+@media (max-width: 1200px) {
+  :root {
+    --content-right: calc((100% + var(--gap)) / 6);   /* half the empty space */
+  }
+
+}
+
+@media (max-width: 800px) {
+  :root {
+    --page-margin: 20px;
+    --gap: 10px;
+    --gallery-gap: 30px;
+    --footer-height: 64px;
+
+    /* YOUR SIGNATURE ON A PHONE:
+       --sig-top    = white space above it
+       --sig-height = how big it is (bigger number = bigger signature)
+       The sandwich button follows these two numbers, so its bottom line
+       stays level with the bottom of the signature. */
+    --sig-top: 30px;
+    --sig-height: 48px;
+    --sig-bottom-space: 26px;   /* white space between the signature and the gallery */
+  }
+
+  .site-layout {
+    display: block;
+  }
+
+  .site-layout > main {
+    padding-top: 8px;
+    padding-bottom: 72px;
+  }
+
+  .project-page {
+    padding-top: 16px;
+    padding-right: 0;
+  }
+
+  /* ---- the signature at the top ---- */
+  .site-nav {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: var(--sig-top) 0 var(--sig-bottom-space);
+  }
+
+  .site-nav__name {
+    height: auto;
+  }
+
+  .site-nav__name img {
+    width: auto;
+    height: var(--sig-height);
+  }
+
+  /* ---- the sandwich button ---- */
+  .menu-toggle {
+    position: fixed;
+    /* the bottom line of the three lines sits level with the bottom of the
+       signature (the 2px allows for the space inside the signature image) */
+    top: calc(var(--sig-top) + var(--sig-height) - 2px - 8.25px - 23px);
+    right: calc(var(--page-margin) - 12px);   /* the lines end where the gallery ends */
+    z-index: 970;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    width: 46px;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: var(--color-ink);
+    transition: transform var(--speed) var(--ease), opacity var(--speed) var(--ease);
+  }
+
+  .menu-open .menu-toggle span:nth-child(1) {
+    transform: translateY(7.5px) rotate(45deg);
+  }
+
+  .menu-open .menu-toggle span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-open .menu-toggle span:nth-child(3) {
+    transform: translateY(-7.5px) rotate(-45deg);
+  }
+
+  /* ---- the menu itself: slides in from the left ---- */
+  .site-nav__links {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 960;
+    width: min(78vw, 300px);
+    padding: var(--sig-top) var(--page-margin) 40px;
+    gap: 26px;
+    overflow-y: auto;
+    background: var(--color-paper);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--speed) var(--ease), visibility 0s linear var(--speed);
+  }
+
+  .menu-open .site-nav__links {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--speed) var(--ease), visibility 0s;
+  }
+
+  .site-nav__links > li > a {
+    font-size: 1rem;
+  }
+
+  /* your signature at the top of the open menu, in the same place as on the page */
+  .site-nav__links > .site-nav__drawer-name {
+    display: block;
+    margin-bottom: 30px;
+  }
+
+  .site-nav__links > .site-nav__drawer-name > a {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .site-nav__drawer-name img {
+    width: auto;
+    height: var(--sig-height);
+  }
+
+  .site-nav__sub {
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    display: block;
+    background: rgba(18, 17, 15, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--speed) var(--ease), visibility 0s linear var(--speed);
+  }
+
+  .menu-open .menu-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--speed) var(--ease), visibility 0s;
+  }
+
+  .menu-open body {
+    overflow: hidden;
+  }
+
+  /* ---- About + Contact: full width ---- */
+  .about,
+  .contact {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 16px;
+  }
+
+  .about {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
+  }
+
+  .about__portrait {
+    max-width: 260px;
+  }
+
+  .about__lists {
+    gap: 48px;
+  }
+
+  .about__body {
+    padding-left: 0;
+  }
+
+  /* date and text stay side by side on a phone, with a narrower date column */
+  .about__list li {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+
+  /* ---- Project pages: photos stack, one per row ---- */
+  .project-images {
+    grid-template-columns: 1fr;
+  }
+
+  .pimg-row {
+    flex-direction: column;
+  }
+
+  .pimg-row .pimg {
+    flex: none;
+    width: 100%;
+  }
+
+  .project-images,
+  .project-video {
+    margin-top: 36px;
+  }
+
+  /* previous on the left, next on the right, on the same line */
+  .project-pager {
+    margin-top: 80px;
+    gap: 16px;
+  }
+
+  .project-pager__link {
+    max-width: 48%;
+  }
+
+  .project-pager__label {
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
+
+  .project-pager__title {
+    font-size: 1rem;
+  }
+
+  .project__overlay {
+    padding: 12px;
+  }
+
+  .project__title {
+    font-size: 0.8rem;
+  }
+
+  .project__meta {
+    font-size: 0.65rem;
+  }
+
+  .site-footer {
+    gap: 8px;
+    font-size: 0.66rem;
+  }
+
+  .site-footer__links {
+    gap: 14px;
+  }
+
+  /* ---- Photo viewer ---- */
+  .lightbox {
+    padding: 56px 12px;
+  }
+
+  .lightbox__figure img {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 112px);
+  }
+
+  .lightbox__close {
+    top: 12px;
+    right: 14px;
+  }
+
+  .lightbox__zoom {
+    top: 12px;
+  }
+
+  .lightbox__zoom--in {
+    right: 94px;
+  }
+
+  .lightbox__zoom--out {
+    right: 58px;
+  }
+
+  .lightbox__prev,
+  .lightbox__next {
+    font-size: 1.8rem;
+    padding: 8px;
+  }
+}
+
+/* =========================================================================
+   13. SINGLE-PHOTO PAGE: UPRIGHT PHOTOS
+   On a computer, an upright (portrait-format) photo gets its text next to it,
+   level with the top of the photo. Everything stays inside the centred column
+   (the empty space on the right is kept, see --content-right at the top).
+   On a phone, and for landscape photos, the text stays underneath.
+   ========================================================================= */
+@media (min-width: 1000px) {
+  .single--portrait {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .single--portrait img {
+    flex: 0 0 auto;
+    /* as tall as 80% of the window, but leaving room for the text beside it
+       (change 220px to give the text more or less room) */
+    width: min(calc(80vh * var(--ar, 1)), calc(100% - 220px));
+  }
+
+  .single--portrait .single__caption {
+    flex: 1 1 180px;
+    min-width: 180px;
+    max-width: 320px;
+    margin-top: 0;
+    overflow-wrap: break-word;
+  }
+
+  .single--portrait .single__title {
+    line-height: 1;
+  }
+}
+
+/* =========================================================================
+   14. TITLE PAGE
+   The first thing a visitor sees on index.html: a full-screen photo with your
+   signature. A click, a scroll, a swipe up or the down-arrow key takes them to
+   the portfolio: the signature shrinks and glides to its place in the top left
+   corner while the photo fades away. intro.js does the moving. It only shows
+   once per visit, and not when someone arrives through a menu link.
+   Change the photo, veil and signature at the top of this file (--intro-...).
+   ========================================================================= */
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.intro-active .intro {
+  display: flex;
+}
+
+.intro__bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--intro-scrim), var(--intro-scrim)),
+    var(--intro-image) center / cover no-repeat,
+    var(--color-ink);
+}
+
+.intro__sig {
+  position: relative;
+  display: block;
+  width: var(--intro-signature-width);
+  height: auto;
+  filter: var(--intro-signature-filter);
+  will-change: transform;
+}
+
+/* while the title page is up: no scrolling, and the real menu / gallery wait
+   invisibly underneath (they fade in as the title page leaves) */
+.intro-active:not(.intro-leaving) {
+  overflow: hidden;
+}
+
+.site-nav__links,
+.menu-toggle,
+.grid {
+  transition: opacity 1s var(--ease);
+}
+
+.intro-active:not(.intro-leaving) .site-nav__links,
+.intro-active:not(.intro-leaving) .menu-toggle,
+.intro-active:not(.intro-leaving) .grid {
+  opacity: 0;
+}
+
+/* the real signature appears exactly when the moving one arrives */
+.intro-active .site-nav__name img {
+  visibility: hidden;
+}
+
+.intro-leaving .intro {
+  pointer-events: none;
+}

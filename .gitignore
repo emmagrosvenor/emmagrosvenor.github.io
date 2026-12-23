@@ -1,0 +1,6 @@
+layout.html
+project-editor.html
+images-check.html
+compress-images.sh
+*.code-workspace
+.DS_Store
