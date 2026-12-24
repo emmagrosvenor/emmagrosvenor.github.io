@@ -1030,11 +1030,14 @@ textarea:focus-visible {
 
     /* YOUR SIGNATURE ON A PHONE:
        --sig-top    = white space above it
-       --sig-height = how big it is (bigger number = bigger signature)
+       --sig-height = how big it is (bigger number = bigger signature). It also
+                      shrinks by itself if it would run into the sandwich button.
+       --drawer-sig-height = how big it is inside the fold-out menu
        The sandwich button follows these two numbers, so its bottom line
        stays level with the bottom of the signature. */
     --sig-top: 30px;
-    --sig-height: 48px;
+    --sig-height: 38px;
+    --drawer-sig-height: 32px;
     --sig-bottom-space: 26px;   /* white space between the signature and the gallery */
   }
 
@@ -1066,7 +1069,9 @@ textarea:focus-visible {
 
   .site-nav__name img {
     width: auto;
-    height: var(--sig-height);
+    height: auto;
+    max-height: var(--sig-height);
+    max-width: calc(100% - 64px);   /* leaves room for the sandwich button */
   }
 
   /* ---- the sandwich button ---- */
@@ -1095,16 +1100,10 @@ textarea:focus-visible {
     transition: transform var(--speed) var(--ease), opacity var(--speed) var(--ease);
   }
 
-  .menu-open .menu-toggle span:nth-child(1) {
-    transform: translateY(7.5px) rotate(45deg);
-  }
-
-  .menu-open .menu-toggle span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .menu-open .menu-toggle span:nth-child(3) {
-    transform: translateY(-7.5px) rotate(-45deg);
+  /* no X: while the menu is open the button disappears. Close the menu by
+     tapping the grey area beside it, or by swiping it to the left. */
+  .menu-open .menu-toggle {
+    visibility: hidden;
   }
 
   /* ---- the menu itself: slides in from the left ---- */
@@ -1115,7 +1114,7 @@ textarea:focus-visible {
     bottom: 0;
     z-index: 960;
     width: min(78vw, 300px);
-    padding: var(--sig-top) var(--page-margin) 40px;
+    padding: var(--sig-top) 28px 40px;
     gap: 26px;
     overflow-y: auto;
     background: var(--color-paper);
@@ -1148,7 +1147,9 @@ textarea:focus-visible {
 
   .site-nav__drawer-name img {
     width: auto;
-    height: var(--sig-height);
+    height: auto;
+    max-height: var(--drawer-sig-height);
+    max-width: 100%;
   }
 
   .site-nav__sub {
@@ -1162,6 +1163,7 @@ textarea:focus-visible {
     z-index: 950;
     display: block;
     background: rgba(18, 17, 15, 0.35);
+    touch-action: none;   /* a swipe here closes the menu instead of scrolling the page */
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--speed) var(--ease), visibility 0s linear var(--speed);

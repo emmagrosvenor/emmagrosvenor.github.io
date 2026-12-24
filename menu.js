@@ -51,6 +51,19 @@
     if (e.target.closest("a")) setOpen(false);
   });
 
+  // swiping to the left (on the menu or the grey area) closes it too
+  let start = null;
+  [links, backdrop].forEach((el) => {
+    el.addEventListener("touchstart", (e) => { start = e.touches[0]; }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX;
+      const dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (dx < -50 && Math.abs(dx) > Math.abs(dy)) setOpen(false);
+    }, { passive: true });
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") setOpen(false);
   });
